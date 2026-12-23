@@ -48,7 +48,10 @@ On k3d on a laptop (8 CPUs and 8 GB memory for Docker), 23 December 2026. k6 ran
 | load | 8,426 | 137 | 0 | 11 ms | 104 ms | Pass |
 | stress | 30,492 | 489 | 0 | 166 ms | 154 ms | Pass |
 | spike | 19,307 | 370 | 0 | 360 ms | 152 ms | Pass |
+| soak | 104,884 | 158 | 0 | 11 ms | 106 ms | Pass |
 
 p95 means 95% of requests were faster than this time.
+
+In the 11-minute soak test nothing failed and no pod restarted.
 
 With 150 users the todo service gets slower but does not fail. A likely reason is that SQLite handles one request at a time in each service.
