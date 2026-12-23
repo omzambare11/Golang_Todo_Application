@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: Todo API
+  version: 1.0.0
+  description: Manage your todos. Get a token from the Auth API and paste it in Authorize.
+servers:
+  - url: /
+security:
+  - bearerAuth: []
+paths:
+  /todos:
+    get:
+      summary: See all my todos
+      responses:
+        "200":
+          description: List of todos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Todo" }
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Create a todo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, maxLength: 100, example: Buy milk }
+                description: { type: string, example: 2 litres }
+                dueDate: { type: string, format: date-time, example: "2090-12-05T10:00:00Z" }
+      responses:
+        "201":
+          description: Todo created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Todo" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /todos/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      summary: See one todo
+      responses:
+        "200":
+          description: The todo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Todo" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      summary: Update a todo (only the fields you send are changed)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 100 }
+                description: { type: string }
+                completed: { type: boolean, example: true }
+                dueDate: { type: string, format: date-time }
+            example: { completed: true }
+      responses:
+        "200":
+          description: Updated todo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Todo" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      summary: Delete a todo
+      responses:
+        "204": { description: Todo deleted }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Error:
+      description: Something is wrong with the request
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string }
+  schemas:
+    Todo:
+      type: object
+      required: [id, title, description, completed, createdAt]
+      properties:
+        id: { type: integer, example: 1 }
+        title: { type: string, example: Buy milk }
+        description: { type: string, example: 2 litres }
+        completed: { type: boolean, example: false }
+        dueDate: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }

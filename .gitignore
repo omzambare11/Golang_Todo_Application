@@ -1,0 +1,19 @@
+# Binaries
+/bin/
+*.exe
+
+# Local databases
+/data/
+*.db
+*.db-*
+
+# Tests
+*.test
+*.out
+
+# Secrets
+.env
+
+# Editors
+.idea/
+.vscode/

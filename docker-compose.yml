@@ -1,0 +1,27 @@
+# Simple way to run everything without Kubernetes: docker compose up --build
+services:
+  valkey:
+    image: valkey/valkey:8-alpine
+
+  auth:
+    build: { context: ., args: { SERVICE: auth } }
+    environment: &env
+      JWT_SECRET: ${JWT_SECRET:?copy .env.example to .env and set JWT_SECRET}
+      VALKEY_ADDR: valkey:6379
+      DB_PATH: /data/app.db
+    ports: ["127.0.0.1:8081:8081"]
+    volumes: ["auth-data:/data"]
+    depends_on: [valkey]
+    restart: on-failure
+
+  todo:
+    build: { context: ., args: { SERVICE: todo } }
+    environment: *env
+    ports: ["127.0.0.1:8082:8082"]
+    volumes: ["todo-data:/data"]
+    depends_on: [valkey]
+    restart: on-failure
+
+volumes:
+  auth-data:
+  todo-data:
